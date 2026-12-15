@@ -12,7 +12,7 @@ def inspect_env():
     client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
 
     html = f"""
-    <h1>Inspección de Nodo - Cloud Run</h1>
+    <h1>Inspección de Nodo Cloud Run</h1>
     <p><b>Estado:</b> Activo</p>
     <p><b>Versión del Software:</b> {version}</p>
     <p><b>Hora del Servidor:</b> {datetime.datetime.now()}</p>
