@@ -6,8 +6,8 @@ on:
       - main
 
 env:
-  PROJECT_ID: [placeholder]
-  IMAGE_NAME: [placeholder]
+  PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+  IMAGE_NAME: python-appcloudrun
 
 jobs:
   deploy:
@@ -26,21 +26,21 @@ jobs:
 
     - name: Build and push Docker image
       run: |
-        docker build -t [placeholder] .
-        docker build -t [placeholder] .
-        docker push [placeholder]
-        docker push [placeholder]
+        docker build -t gcr.io/$PROJECT_ID/$IMAGE_NAME:${{ github.sha }} .
+        docker build -t gcr.io/$PROJECT_ID/$IMAGE_NAME:latest .
+        docker push gcr.io/$PROJECT_ID/$IMAGE_NAME:${{ github.sha }}
+        docker push gcr.io/$PROJECT_ID/$IMAGE_NAME:latest
 
     - name: Deploy to Cloud Run
       env:
         SERVICE_NAME: python-appcloudrun
         REGION: us-central1
       run: |
-        gcloud run deploy [placeholder] \
-            --image=[placeholder] \
-            --region=[placeholder] \
-            --platform=[placeholder] \
+        gcloud run deploy $SERVICE_NAME \
+            --image=gcr.io/$PROJECT_ID/$IMAGE_NAME:${{ github.sha }} \
+            --region=$REGION \
+            --platform=managed \
             --allow-unauthenticated \
-            --port=[placeholder] \
-            --set-env-vars [placeholder] \
+            --port=8080 \
+            --set-env-vars VERSION=${{ github.sha }} \
             --memory 256Mi
